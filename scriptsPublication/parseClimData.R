@@ -62,6 +62,7 @@ nCores <- 55
 tz <- "America/Manaus"
 thresholds <- c(1023, 1900, 3000) #from Step 2 below
 getCapeThresh <- FALSE
+runParse <- FALSE # Step 3; TRUE re-parses all netcdf files and overwrites locPath
 
 ##-------------------------------------------------------------##
 ## Step 2: Calculate CAPE thresholds for amazon
@@ -90,19 +91,23 @@ if(getCapeThresh){
 ## Step 3: function to parse netcdf files.
 ## Output = individual Rdata files, only need to run once, then can do
 ##          different analyses without having to redo the data
-cl <- makeCluster(nCores)
-clusterEvalQ(cl, library(terra))
-clusterEvalQ(cl, library(data.table))
-clusterExport(cl, c("fVar", "timeSeries", "sites", "parseNetcdf", "polyClip", "tz",
-                      "calcVPD", "extractData", "locPath", "identifyFocalCells"))
+if(runParse){
+  cl <- makeCluster(nCores)
+  clusterEvalQ(cl, library(terra))
+  clusterEvalQ(cl, library(data.table))
+  clusterExport(cl, c("fVar", "timeSeries", "sites", "parseNetcdf", "polyClip", "tz",
+                        "calcVPD", "extractData", "locPath", "identifyFocalCells"))
 
-parLapply(cl, X=1:length(timeSeries), parseNetcdf, fVar, timeSeries, thresholds, 
-              sites, loc, locPath)
+  parLapply(cl, X=1:length(timeSeries), parseNetcdf, fVar, timeSeries, thresholds,
+                sites, loc, locPath)
 
-stopCluster(cl)
+  stopCluster(cl)
+}
 
 ##-------------------------------------------------------------##
 ## Step 4: Individual metrics
 allVars <- c("capeThresh", "vpdBauman", "mcwd")
 stormData <- analyzeVars(allVars, locPath, nCores, yearStart, sites)
-fwrite(stormData, paste0(loc, "/processedClimVars", yearStart, "_", yearEnd, ".csv"))
+## "_vpdFix" = vpd driest quarter computed with months sorted (see analyzeVars)
+fwrite(stormData, paste0(loc, "/processedClimVars", yearStart, "_", yearEnd,
+                         "_vpdFix.csv"))

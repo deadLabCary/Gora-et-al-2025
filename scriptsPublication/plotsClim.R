@@ -16,7 +16,11 @@ library(RColorBrewer)
 
 source("scriptsPublication/plotsClimFuns.R")
 
-dt <- fread("amazon/processedClimVars1990.csv")
+## vpd driest quarter computed with months sorted (see analyzeVars).
+dataFile <- "amazon/processedClimVars1990_2019.csv"
+maskForest <- TRUE
+figDir <- "amazon/figures/"
+dt <- fread(dataFile)
 loc <- "amazon"
 
 #-------------#
@@ -47,7 +51,8 @@ if(maskForest){
 
 # make raster stack of the data
 varName <- colnames(dt)[2:ncol(dt)]
-createStack(varName, r, dt, maskForest, rastFile="amazon/processedClimVars1990_2019.tif")
+createStack(varName, r, dt, maskForest,
+            rastFile=paste0(figDir, "processedClimVars1990_2019.tif"))
 
 #-------------#
 # Plots Step 2: vpd (or mcwd) vs cape metrics heatmap (single and multiplot)
@@ -109,14 +114,14 @@ w <- annotate_figure(pl, left = textGrob("Time above CAPE threshold (mean hours 
                                       y=c(0.54, 0.54),
                                       gp = gpar(cex = 1)))
 
-png("amazon/figures/capeThresholds.png", width=32, height=24, res=350, units="cm")
+png(paste0(figDir, "capeThresholds.png"), width=32, height=24, res=350, units="cm")
 print(w)
 dev.off()
 
 #-------------#
 # Plots Step 3: Create / format individual maps for multi-panel figure
 ## make maps for cape thresholds, vpd, and mcwd
-filePre <- "amazon/figures/"
+filePre <- figDir
 plotListAll <- makePlots(r, dt)
 plotList <- lapply(plotListAll, '[[', 1)
 plotListHist <- lapply(plotListAll, '[[', 2)
@@ -144,7 +149,7 @@ plotPanel5 <- savePlots(figN=1, plotList, plotListHist, heatmapsVPD, heatmapsMCW
                         heatmapsBoth, filePre, figType="supplement")
                         
 ## Step 2: Combine the heatmaps plot with the 5 panel plot
-png("amazon/figures/stormsPerspective11Pan.png", res=350, width=46, height=16,
+png(paste0(figDir, "stormsPerspective11Pan.png"), res=350, width=46, height=16,
     units="cm")
 grid.arrange(w,                                    
              plotPanel5,                               

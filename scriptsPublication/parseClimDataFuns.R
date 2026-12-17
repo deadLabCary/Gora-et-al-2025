@@ -267,6 +267,12 @@ analyzeVars <- function(allVars, locPath, nCores, yearStart, sites){
       })
       allData <- rbindlist(allData)
       allData <- allData[timeYear >= yearStart]
+
+      ## file names aren't zero-padded (_1, _10, _11, _12, _2, ...), so
+      ## list.files loads months out of order. Sort by month before taking the
+      ## rolling 3-month means in calcVPDQuart (fix added Dec 2026; values in
+      ## amazon/processedClimVars1990.csv were computed without this)
+      setorder(allData, site, timeYear, timeMonth)
       yrs <- unique(allData$timeYear)
 
       cl <- makeCluster(nCores)

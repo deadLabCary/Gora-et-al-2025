@@ -258,10 +258,12 @@ savePlots <- function(figN, plotList, plotListHist, heatmapsVPD, heatmapsMCWD,
             theme(legend.position="inside", legend.position.inside = c(0.9, 0.8),
                   plot.margin=margin(0,1.5,0.5,0, unit="cm"))
     
-    pHeatBoth <- heatmapsBoth$vpdmcwd + 
+    ## x = MCWD (reversed), y = VPD (see makePlotsHeatmap). Labels were swapped
+    ## in the May 2025 version of this figure; corrected Dec 2026.
+    pHeatBoth <- heatmapsBoth$vpdmcwd +
             ggtitle("") +
-            xlab("Mean VPD of driest quarter (kPa)") +
-            ylab("Mean annual MCWD (mm)") +
+            xlab("Mean annual MCWD (mm)") +
+            ylab("Mean VPD of driest quarter (kPa)") +
             theme(legend.position="inside", legend.position.inside = c(0.15, 0.8),
                   plot.margin=margin(0,1.5,0.5,0, unit="cm"))
     
